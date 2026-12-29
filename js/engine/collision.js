@@ -56,6 +56,35 @@
       };
     },
 
+    circleIntersectsTile: circleIntersectsTile,
+
+    circleIntersectsCircle: function (x1, y1, r1, x2, y2, r2) {
+      var dx = x2 - x1;
+      var dy = y2 - y1;
+      var sumR = r1 + r2;
+      return (dx * dx + dy * dy) < (sumR * sumR);
+    },
+
+    resolveCirclePush: function (px, py, pr, ox, oy, or, pushStrength) {
+      var dx = px - ox;
+      var dy = py - oy;
+      var d = Math.sqrt(dx * dx + dy * dy);
+      if (d < 0.001) {
+        dx = 0;
+        dy = -1;
+        d = 1;
+      }
+      var nx = dx / d;
+      var ny = dy / d;
+      var overlap = Math.max(0, (pr + or) - d);
+      return {
+        nx: nx,
+        ny: ny,
+        dx: nx * (overlap + (pushStrength || 0)),
+        dy: ny * (overlap + (pushStrength || 0))
+      };
+    },
+
     hasLineOfSight: function (x1, y1, x2, y2, isOpaqueTileFn) {
       var d = DD.utils.dist(x1, y1, x2, y2);
       if (d < 4) return true;

@@ -571,10 +571,10 @@
 
     p.update(dt, this.input, w.width, w.height, solidFn, this.particles);
 
-    // Auto pickups on walk-over
+    // Targets & interactive pickups (circle-vs-circle collision)
     for (var sh = 0; sh < w.shards.length; sh++) {
       var shard = w.shards[sh];
-      if (!shard.collected && DD.utils.dist(p.x, p.y, shard.x, shard.y) <= 26) {
+      if (!shard.collected && DD.collision.circleIntersectsCircle(p.x, p.y, p.radius, shard.x, shard.y, 12)) {
         shard.collected = true;
         w.score += 50;
         this.audio.playPickup();
@@ -585,7 +585,7 @@
 
     for (var mk = 0; mk < w.medkits.length; mk++) {
       var kit = w.medkits[mk];
-      if (!kit.collected && DD.utils.dist(p.x, p.y, kit.x, kit.y) <= 26) {
+      if (!kit.collected && DD.collision.circleIntersectsCircle(p.x, p.y, p.radius, kit.x, kit.y, 12)) {
         if (p.heal(1)) {
           kit.collected = true;
           this.audio.playPickup();
@@ -596,29 +596,48 @@
     }
 
     for (var cl = 0; cl < w.clues.length; cl++) {
-      if (!w.clues[cl].collected && DD.utils.dist(p.x, p.y, w.clues[cl].x, w.clues[cl].y) <= 24) {
+      if (!w.clues[cl].collected && DD.collision.circleIntersectsCircle(p.x, p.y, p.radius, w.clues[cl].x, w.clues[cl].y, 12)) {
         this._collectClue(w.clues[cl]);
       }
     }
 
     for (var sw = 0; sw < w.switches.length; sw++) {
-      if (!w.switches[sw].activated && DD.utils.dist(p.x, p.y, w.switches[sw].x, w.switches[sw].y) <= 24) {
+      if (!w.switches[sw].activated && DD.collision.circleIntersectsCircle(p.x, p.y, p.radius, w.switches[sw].x, w.switches[sw].y, 13)) {
         this._activateSwitch(w.switches[sw]);
       }
     }
 
-    // Glitch floor hazard check
-    var pCol = Math.floor(p.x / TILE);
-    var pRow = Math.floor(p.y / TILE);
-    if (DD.entities.isGlitchTileHazardous(w, pCol, pRow)) {
+    // Glitch floor hazard check (circle-vs-tile overlap)
+    var hazardRadius = p.radius * 0.72;
+    var minGCol = Math.max(0, Math.floor((p.x - hazardRadius) / TILE));
+    var maxGCol = Math.min(w.width - 1, Math.floor((p.x + hazardRadius) / TILE));
+    var minGRow = Math.max(0, Math.floor((p.y - hazardRadius) / TILE));
+    var maxGRow = Math.min(w.height - 1, Math.floor((p.y + hazardRadius) / TILE));
+    var hitGlitch = false;
+    for (var gr = minGRow; gr <= maxGRow && !hitGlitch; gr++) {
+      for (var gc = minGCol; gc <= maxGCol; gc++) {
+        if (DD.entities.isGlitchTileHazardous(w, gc, gr) &&
+            DD.collision.circleIntersectsTile(p.x, p.y, hazardRadius, gc, gr)) {
+          hitGlitch = true;
+          break;
+        }
+      }
+    }
+    if (hitGlitch) {
       this._damagePlayer('GLITCH SHOCK!');
     }
 
-    // Patrol enemies
+    // Moving hazards (patrol enemies: circle-vs-circle collision + knockback separation)
     for (var e = 0; e < w.enemies.length; e++) {
       var enemy = w.enemies[e];
       enemy.update(dt, p, w.width, w.height, solidFn, opaqueFn);
-      if (enemy.stunTimer <= 0 && DD.utils.dist(p.x, p.y, enemy.x, enemy.y) < (p.radius + enemy.radius - 2)) {
+      if (enemy.stunTimer <= 0 && DD.collision.circleIntersectsCircle(p.x, p.y, p.radius, enemy.x, enemy.y, enemy.radius - 1)) {
+        var push = DD.collision.resolveCirclePush(p.x, p.y, p.radius, enemy.x, enemy.y, enemy.radius, 10);
+        var knocked = DD.collision.moveWithSlide(p.x, p.y, push.dx, push.dy, p.radius, w.width, w.height, solidFn);
+        p.x = knocked.x;
+        p.y = knocked.y;
+        p.vx = push.nx * 190;
+        p.vy = push.ny * 190;
         this._damagePlayer('CORRUPTED HIT!');
       }
     }

@@ -216,56 +216,101 @@
     ctx.fillText('Median: $' + median.toFixed(1) + 'k', padL + plotW, padT + 30);
   };
 
-  /* 3. Level 2 Terminal 2: Sampling Bias Demographic Chart */
+  /* 3. Level 2 Terminal 2: Sampling Bias Demographic Pie Charts */
   ForensicCharts.prototype.drawSamplingChart = function (puzzle, selectedBoothId) {
     var ctx = this._prep();
     this.clearHitTargets();
 
     ctx.fillStyle = '#e2e8f0';
     ctx.font = 'bold 13px Segoe UI, sans-serif';
-    ctx.fillText(puzzle.chartTitle, 24, 22);
+    ctx.textAlign = 'left';
+    ctx.fillText(puzzle.chartTitle + '  [Pie Chart Breakdown]', 20, 22);
 
-    // Legend
+    // Clear Category Legend
     ctx.fillStyle = '#f43f5e';
-    ctx.fillRect(24, 34, 12, 10);
+    ctx.fillRect(20, 32, 12, 10);
     ctx.fillStyle = '#cbd5e1';
     ctx.font = '11px Segoe UI, sans-serif';
-    ctx.fillText('% VIP / Executives', 42, 43);
+    ctx.fillText('VIP / Executives', 38, 41);
 
     ctx.fillStyle = '#10b981';
-    ctx.fillRect(175, 34, 12, 10);
+    ctx.fillRect(156, 32, 12, 10);
     ctx.fillStyle = '#cbd5e1';
-    ctx.fillText('% Everyday Commuters', 193, 43);
+    ctx.fillText('Everyday Commuters', 174, 41);
 
-    var yStart = 66;
-    var rowH = 54;
-    var barMaxW = 310;
+    var cardW = (this.width - 52) / 3;
+    var pieRadius = 46;
+    var pieY = 122;
 
     for (var i = 0; i < puzzle.booths.length; i++) {
       var b = puzzle.booths[i];
-      var y = yStart + i * rowH;
+      var cardX = 16 + i * (cardW + 10);
+      var cx = cardX + cardW / 2;
       var active = selectedBoothId === b.id;
 
-      ctx.fillStyle = active ? 'rgba(56, 189, 248, 0.14)' : 'rgba(15, 23, 42, 0.7)';
-      ctx.strokeStyle = active ? '#38bdf8' : 'rgba(148, 163, 184, 0.2)';
-      ctx.fillRect(20, y - 8, this.width - 40, rowH - 8);
-      ctx.strokeRect(20, y - 8, this.width - 40, rowH - 8);
+      // Booth Card
+      ctx.fillStyle = active ? 'rgba(56, 189, 248, 0.14)' : 'rgba(15, 23, 42, 0.72)';
+      ctx.strokeStyle = active ? '#38bdf8' : 'rgba(148, 163, 184, 0.24)';
+      ctx.lineWidth = active ? 2 : 1;
+      ctx.fillRect(cardX, 52, cardW, 184);
+      ctx.strokeRect(cardX, 52, cardW, 184);
 
-      ctx.fillStyle = '#f8fafc';
-      ctx.font = 'bold 12px Segoe UI, sans-serif';
-      ctx.textAlign = 'left';
-      ctx.fillText(b.name + '  (' + b.approval + '% "Happy")', 30, y + 8);
+      // Pie Slices (VIP vs Commuter)
+      var startAngle = -Math.PI / 2;
+      var execAngle = (b.execPct / 100) * Math.PI * 2;
+      var commAngle = (b.commuterPct / 100) * Math.PI * 2;
 
-      var execW = (b.execPct / 100) * barMaxW;
-      var commW = (b.commuterPct / 100) * barMaxW;
+      // Slice 1: VIP / Executives
       ctx.fillStyle = '#f43f5e';
-      ctx.fillRect(30, y + 16, execW, 14);
+      ctx.beginPath();
+      ctx.moveTo(cx, pieY);
+      ctx.arc(cx, pieY, pieRadius, startAngle, startAngle + execAngle);
+      ctx.closePath();
+      ctx.fill();
+
+      // Slice 2: Everyday Commuters
       ctx.fillStyle = '#10b981';
-      ctx.fillRect(30 + execW, y + 16, commW, 14);
+      ctx.beginPath();
+      ctx.moveTo(cx, pieY);
+      ctx.arc(cx, pieY, pieRadius, startAngle + execAngle, startAngle + execAngle + commAngle);
+      ctx.closePath();
+      ctx.fill();
+
+      // Pie outline & inner divider
+      ctx.strokeStyle = '#070d19';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cx, pieY, pieRadius, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Percentage labels on slices
+      var execMid = startAngle + execAngle / 2;
+      var commMid = startAngle + execAngle + commAngle / 2;
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 10px Consolas, monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      if (b.execPct >= 14) {
+        ctx.fillText(b.execPct + '%', cx + Math.cos(execMid) * (pieRadius * 0.58), pieY + Math.sin(execMid) * (pieRadius * 0.58));
+      }
+      if (b.commuterPct >= 14) {
+        ctx.fillText(b.commuterPct + '%', cx + Math.cos(commMid) * (pieRadius * 0.58), pieY + Math.sin(commMid) * (pieRadius * 0.58));
+      }
+      ctx.textBaseline = 'alphabetic';
+
+      // Category Title & Approval Value
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = 'bold 11px Segoe UI, sans-serif';
+      ctx.fillText(b.name, cx, 190);
+
+      ctx.fillStyle = b.id === 'boothC' ? '#34d399' : '#fbbf24';
+      ctx.font = 'bold 11px Consolas, monospace';
+      ctx.fillText('Reported: ' + b.approval + '% Happy', cx, 207);
 
       ctx.fillStyle = '#94a3b8';
-      ctx.font = '11px Consolas, monospace';
-      ctx.fillText(b.execPct + '% VIP / ' + b.commuterPct + '% Rider', 350, y + 27);
+      ctx.font = '10px Consolas, monospace';
+      ctx.fillText(b.execPct + '% VIP | ' + b.commuterPct + '% Rider', cx, 224);
     }
   };
 
@@ -306,7 +351,7 @@
       ctx.fillText(cand.label, padL + 246, 33);
     }
 
-    // Grid
+    // Grid with clear Y-axis percentage labels
     for (var g = 0; g <= 4; g++) {
       var gy = padT + (plotH * g) / 4;
       ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
@@ -314,6 +359,11 @@
       ctx.moveTo(padL, gy);
       ctx.lineTo(padL + plotW, gy);
       ctx.stroke();
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '10px Consolas, monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText(Math.round(100 * (1 - g / 4)) + '%', padL - 6, gy + 3);
     }
 
     var drawLine = function (series, color, width, dashed) {
