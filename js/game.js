@@ -49,10 +49,6 @@
     window.addEventListener('pointerdown', unlockAudio, { once: true });
     window.addEventListener('keydown', unlockAudio, { once: true });
 
-    window.addEventListener('resize', function () {
-      self.renderer.resize();
-    });
-
     // Title buttons
     document.getElementById('btnPlayCase1').addEventListener('click', function () {
       self.startLevel(0);
@@ -627,11 +623,7 @@
     this.ui.updateHUD(w, p);
   };
 
-  Game.prototype.tick = function (timestamp) {
-    if (!this.lastFrameTime) this.lastFrameTime = timestamp;
-    var dt = Math.min(0.05, Math.max(0.001, (timestamp - this.lastFrameTime) / 1000));
-    this.lastFrameTime = timestamp;
-
+  Game.prototype.step = function (dt) {
     this._handleGlobalHotkeys();
 
     if (this.state === STATES.TITLE || this.state === STATES.LEVEL_SELECT) {
@@ -652,11 +644,22 @@
         target
       );
     }
+  };
 
-    window.requestAnimationFrame(this.tick.bind(this));
+  Game.prototype.tick = function (timestamp) {
+    if (!this.lastFrameTime) this.lastFrameTime = timestamp;
+    var dt = Math.min(0.05, Math.max(0.001, (timestamp - this.lastFrameTime) / 1000));
+    this.lastFrameTime = timestamp;
+
+    this.step(dt);
+
+    if (!this._externalLoop) {
+      window.requestAnimationFrame(this.tick.bind(this));
+    }
   };
 
   Game.prototype.start = function () {
+    this._externalLoop = false;
     window.requestAnimationFrame(this.tick.bind(this));
   };
 

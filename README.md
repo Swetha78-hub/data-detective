@@ -25,10 +25,12 @@ A 2D top-down educational mystery game built entirely with **HTML5**, **CSS3**, 
 
 ```text
 data detective/
-├── index.html                  # Semantic HTML5 shell, Canvas stage, HUD & overlays
+├── index.html                  # Semantic HTML5 shell connecting styles & scripts
+├── style.css                   # Single-screen responsive viewport & stage layout
+├── script.js                   # ResponsiveStage, RenderingSystem & entry bootstrapper
 ├── README.md
 ├── css/
-│   ├── styles.css              # Design tokens, responsive canvas shell & buttons
+│   ├── styles.css              # Design tokens, base canvas shell & shared buttons
 │   └── ui.css                  # HUD, interactive terminal modal, notebook & case board
 └── js/
     ├── namespace.js            # Shared DataDetective namespace & pure helpers
@@ -41,7 +43,7 @@ data detective/
     │   ├── input.js            # Keyboard & pointer/touch input manager
     │   ├── collision.js        # Axis-sliding collision & vision-cone raycasting
     │   ├── particles.js        # Scanner pulse rings, bursts & floating world popups
-    │   └── renderer.js         # 60 FPS 2D Canvas world, lighting, sprites & minimap
+    │   └── renderer.js         # 60 FPS 2D Canvas world, DPR scaling, lighting & minimap
     ├── entities/
     │   ├── player.js           # Inspector Nova movement, dash stamina & scan state
     │   └── entities.js         # Patrol AI, gates, switches, clues & world state factory
@@ -50,7 +52,7 @@ data detective/
     │   ├── forensic-modal.js   # Terminal puzzle interactions & validation
     │   └── hud.js              # HUD meters, Case Board, Notebook & Verdict screens
     ├── game.js                 # Core game loop & state machine
-    └── main.js                 # Entry point
+    └── main.js                 # Fallback bootstrapper (guarded when script.js runs)
 ```
 
 ## Running the Game

@@ -9,18 +9,52 @@
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');
     this.dpr = 1;
+    this.displayWidth = C.CANVAS_WIDTH;
+    this.displayHeight = C.CANVAS_HEIGHT;
+    this.scaleX = 1;
+    this.scaleY = 1;
     this.camX = 0;
     this.camY = 0;
     this.shakeTimer = 0;
     this.time = 0;
-    this.resize();
+    this.resize(C.CANVAS_WIDTH, C.CANVAS_HEIGHT);
   }
 
-  CanvasRenderer.prototype.resize = function () {
+  CanvasRenderer.prototype.resize = function (displayWidth, displayHeight) {
     this.dpr = Math.min(window.devicePixelRatio || 1, 2);
-    this.canvas.width = C.CANVAS_WIDTH * this.dpr;
-    this.canvas.height = C.CANVAS_HEIGHT * this.dpr;
-    this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    if (displayWidth && displayHeight) {
+      this.displayWidth = Math.max(160, Math.round(displayWidth));
+      this.displayHeight = Math.max(100, Math.round(displayHeight));
+    }
+    var pixelW = Math.max(1, Math.round(this.displayWidth * this.dpr));
+    var pixelH = Math.max(1, Math.round(this.displayHeight * this.dpr));
+
+    if (this.canvas.width !== pixelW || this.canvas.height !== pixelH) {
+      this.canvas.width = pixelW;
+      this.canvas.height = pixelH;
+    }
+
+    this.scaleX = pixelW / C.CANVAS_WIDTH;
+    this.scaleY = pixelH / C.CANVAS_HEIGHT;
+    this.beginFrame();
+  };
+
+  CanvasRenderer.prototype.beginFrame = function () {
+    this.ctx.setTransform(this.scaleX, 0, 0, this.scaleY, 0, 0);
+  };
+
+  CanvasRenderer.prototype.getMetrics = function () {
+    return {
+      logicalWidth: C.CANVAS_WIDTH,
+      logicalHeight: C.CANVAS_HEIGHT,
+      displayWidth: this.displayWidth,
+      displayHeight: this.displayHeight,
+      backingWidth: this.canvas.width,
+      backingHeight: this.canvas.height,
+      dpr: this.dpr,
+      scaleX: this.scaleX,
+      scaleY: this.scaleY
+    };
   };
 
   CanvasRenderer.prototype.triggerShake = function (duration) {
@@ -28,6 +62,7 @@
   };
 
   CanvasRenderer.prototype.renderTitleBackdrop = function (dt) {
+    this.beginFrame();
     this.time += dt;
     var ctx = this.ctx;
     var w = C.CANVAS_WIDTH;
@@ -75,6 +110,7 @@
   };
 
   CanvasRenderer.prototype.renderWorld = function (dt, world, player, particles, nearestPrompt, guidanceTarget) {
+    this.beginFrame();
     this.time += dt;
     if (this.shakeTimer > 0) {
       this.shakeTimer = Math.max(0, this.shakeTimer - dt);
