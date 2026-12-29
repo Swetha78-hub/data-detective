@@ -216,10 +216,12 @@
     this.hudClues.textContent = 'Clues: ' + foundClues + '/' + world.clues.length;
     this.hudScore.textContent = 'Score: ' + world.score;
 
-    // Dynamic Objective Toast
+    // Dynamic Objective Toast with independent per-target tracking
     if (solvedTerms < world.terminals.length) {
-      this.objectiveText.textContent =
-        'Inspect & solve Forensic Terminals (' + solvedTerms + '/' + world.terminals.length + '). Press [Space] to ping direction.';
+      var targetStatus = world.terminals.map(function (t) {
+        return (t.solved ? '[✓] ' : '[ ] ') + t.label;
+      }).join('  |  ');
+      this.objectiveText.textContent = targetStatus;
     } else if (world.level.id === 'case3' && world.switches.some(function (s) { return !s.activated; })) {
       var swDone = world.switches.filter(function (s) { return s.activated; }).length;
       this.objectiveText.textContent =
