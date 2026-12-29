@@ -35,17 +35,25 @@
 
   DD.collision = {
     moveWithSlide: function (x, y, dx, dy, radius, mapWidth, mapHeight, isSolidTileFn) {
-      var nextX = x + dx;
+      var minX = radius;
+      var maxX = mapWidth * TILE_SIZE - radius;
+      var minY = radius;
+      var maxY = mapHeight * TILE_SIZE - radius;
+
+      var nextX = DD.utils.clamp(x + dx, minX, maxX);
       if (!collidesWithWorld(nextX, y, radius, mapWidth, mapHeight, isSolidTileFn)) {
         x = nextX;
       }
 
-      var nextY = y + dy;
+      var nextY = DD.utils.clamp(y + dy, minY, maxY);
       if (!collidesWithWorld(x, nextY, radius, mapWidth, mapHeight, isSolidTileFn)) {
         y = nextY;
       }
 
-      return { x: x, y: y };
+      return {
+        x: DD.utils.clamp(x, minX, maxX),
+        y: DD.utils.clamp(y, minY, maxY)
+      };
     },
 
     hasLineOfSight: function (x1, y1, x2, y2, isOpaqueTileFn) {

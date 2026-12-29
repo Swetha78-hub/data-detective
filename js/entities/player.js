@@ -9,6 +9,8 @@
     this.y = (row + 0.5) * C.TILE_SIZE;
     this.radius = C.PLAYER_RADIUS;
     this.angle = -Math.PI / 2;
+    this.vx = 0;
+    this.vy = 0;
     this.walkPhase = 0;
     this.idleTime = 0;
     this.isMoving = false;
@@ -53,9 +55,9 @@
     }
 
     var move = input.getMoveVector();
-    this.isMoving = (move.x !== 0 || move.y !== 0);
+    var hasInput = (move.x !== 0 || move.y !== 0);
 
-    var wantsDash = input.isDashing() && this.isMoving && !this.exhaustedLock && this.stamina > 4;
+    var wantsDash = input.isDashing() && hasInput && !this.exhaustedLock && this.stamina > 4;
     this.isDashing = wantsDash;
     var speed = C.PLAYER_SPEED;
 
@@ -81,31 +83,54 @@
       }
     }
 
-    if (this.isMoving) {
+    // Smooth acceleration & deceleration for responsive keyboard movement
+    var targetVx = move.x * speed;
+    var targetVy = move.y * speed;
+    var smoothing = hasInput ? 18 : 16;
+    var blend = 1 - Math.exp(-smoothing * dt);
+    this.vx = DD.utils.lerp(this.vx, targetVx, blend);
+    this.vy = DD.utils.lerp(this.vy, targetVy, blend);
+
+    // Snap tiny residual velocity to zero when stopped
+    if (!hasInput && Math.abs(this.vx) < 2) this.vx = 0;
+    if (!hasInput && Math.abs(this.vy) < 2) this.vy = 0;
+
+    var actualSpeed = Math.hypot(this.vx, this.vy);
+    this.isMoving = actualSpeed > 8;
+
+    if (hasInput) {
       var targetAngle = Math.atan2(move.y, move.x);
       var diff = DD.utils.normalizeAngle(targetAngle - this.angle);
       this.angle += diff * Math.min(1, dt * 16);
+    }
 
-      var dx = move.x * speed * dt;
-      var dy = move.y * speed * dt;
+    if (this.vx !== 0 || this.vy !== 0) {
+      var prevX = this.x;
+      var prevY = this.y;
       var nextPos = DD.collision.moveWithSlide(
         this.x,
         this.y,
-        dx,
-        dy,
+        this.vx * dt,
+        this.vy * dt,
         this.radius,
         levelWidth,
         levelHeight,
         isSolidFn
       );
-      this.x = nextPos.x;
-      this.y = nextPos.y;
-      this.walkPhase += dt * (wantsDash ? 17 : 11);
+      this.x = DD.utils.clamp(nextPos.x, this.radius, levelWidth * C.TILE_SIZE - this.radius);
+      this.y = DD.utils.clamp(nextPos.y, this.radius, levelHeight * C.TILE_SIZE - this.radius);
 
-      this.footstepTimer += dt;
-      if (this.footstepTimer >= (wantsDash ? 0.13 : 0.27) && particles) {
-        this.footstepTimer = 0;
-        particles.emitFootstep(this.x, this.y, 'rgba(148, 163, 184, 0.48)');
+      // Clear blocked velocity axis so movement feels crisp against walls & boundaries
+      if (Math.abs(this.x - prevX) < 0.001) this.vx = 0;
+      if (Math.abs(this.y - prevY) < 0.001) this.vy = 0;
+
+      if (this.isMoving) {
+        this.walkPhase += dt * (wantsDash ? 17 : 11) * DD.utils.clamp(actualSpeed / C.PLAYER_SPEED, 0.4, 1.8);
+        this.footstepTimer += dt;
+        if (this.footstepTimer >= (wantsDash ? 0.13 : 0.27) && particles) {
+          this.footstepTimer = 0;
+          particles.emitFootstep(this.x, this.y, 'rgba(148, 163, 184, 0.48)');
+        }
       }
     } else {
       this.footstepTimer = 0.2;
