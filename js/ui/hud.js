@@ -105,8 +105,12 @@
     if (!list) return;
     list.innerHTML = '';
 
-    DD.LEVELS.forEach(function (lvl) {
+    DD.LEVELS.forEach(function (lvl, idx) {
       var rec = (saveData.cases && saveData.cases[lvl.id]) || {};
+      var prevLvl = idx > 0 ? DD.LEVELS[idx - 1] : null;
+      var prevRec = prevLvl && saveData.cases ? saveData.cases[prevLvl.id] : null;
+      var unlocked = (idx === 0) || Boolean(prevRec && prevRec.completed);
+
       var stars = rec.stars || 0;
       var starHtml = '';
       for (var s = 0; s < 3; s++) {
@@ -115,21 +119,24 @@
 
       var btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'title-level-btn';
+      btn.className = 'title-level-btn' + (unlocked ? '' : ' locked');
+      btn.disabled = !unlocked;
       btn.innerHTML =
         '<div class="tl-top">' +
           '<span>' + esc(lvl.code) + ' &bull; ' + esc(lvl.difficulty) + '</span>' +
-          '<span class="tl-stars">' + starHtml + '</span>' +
+          '<span class="tl-stars">' + (unlocked ? starHtml : '&#128274; LOCKED') + '</span>' +
         '</div>' +
         '<div class="tl-title">' + esc(lvl.title) + ' <span class="tl-loc">— ' + esc(lvl.location) + '</span></div>' +
         '<div class="tl-meta">' +
-          '<span>' + esc(lvl.topic) + '</span>' +
-          '<span>' + lvl.terminals.length + ' Terminals &bull; ' + lvl.clues.length + ' Clues</span>' +
+          '<span>' + (unlocked ? esc(lvl.topic) : ('Complete ' + esc(prevLvl.code) + ' to unlock')) + '</span>' +
+          '<span>' + lvl.terminals.length + ' Objectives &bull; ' + lvl.clues.length + ' Clues</span>' +
         '</div>';
 
-      btn.addEventListener('click', function () {
-        onSelectLevel(lvl.number - 1);
-      });
+      if (unlocked) {
+        btn.addEventListener('click', function () {
+          onSelectLevel(lvl.number - 1);
+        });
+      }
       list.appendChild(btn);
     });
   };
@@ -138,8 +145,12 @@
     var container = document.getElementById('caseCardsContainer');
     container.innerHTML = '';
 
-    DD.LEVELS.forEach(function (lvl) {
+    DD.LEVELS.forEach(function (lvl, idx) {
       var rec = (saveData.cases && saveData.cases[lvl.id]) || {};
+      var prevLvl = idx > 0 ? DD.LEVELS[idx - 1] : null;
+      var prevRec = prevLvl && saveData.cases ? saveData.cases[prevLvl.id] : null;
+      var unlocked = (idx === 0) || Boolean(prevRec && prevRec.completed);
+
       var stars = rec.stars || 0;
       var starText = '';
       for (var s = 0; s < 3; s++) {
@@ -147,33 +158,37 @@
       }
 
       var card = document.createElement('div');
-      card.className = 'case-card';
+      card.className = 'case-card' + (unlocked ? '' : ' locked');
       card.innerHTML =
         '<div>' +
           '<div class="case-card-top"><span>' + esc(lvl.code) + ' &bull; ' + esc(lvl.difficulty) + '</span>' +
-          '<span class="case-stars">' + starText + '</span></div>' +
+          '<span class="case-stars">' + (unlocked ? starText : '&#128274;') + '</span></div>' +
           '<h3>' + esc(lvl.title) + '</h3>' +
           '<span class="case-topic">' + esc(lvl.topic) + '</span>' +
           '<p class="case-summary">' + esc(lvl.description) + '</p>' +
           '<div class="case-meta-tags">' +
             '<span class="meta-tag">' + esc(lvl.location) + '</span>' +
-            '<span class="meta-tag">' + lvl.terminals.length + ' Terminals</span>' +
+            '<span class="meta-tag">' + lvl.terminals.length + ' Objectives</span>' +
             '<span class="meta-tag">' + lvl.clues.length + ' Clues</span>' +
             '<span class="meta-tag">' + lvl.enemies.length + ' Patrols</span>' +
           '</div>' +
         '</div>' +
         '<div>' +
           '<div class="case-best">' +
-            (rec.completed ? ('Best Score: ' + rec.bestScore + ' pts') : 'Status: Unsolved') +
+            (!unlocked
+              ? ('Locked: Complete ' + esc(prevLvl.code))
+              : (rec.completed ? ('Best Score: ' + rec.bestScore + ' pts') : 'Status: Unsolved')) +
           '</div>' +
-          '<button class="btn btn-primary" type="button" style="width:100%;margin-top:8px;">' +
-            (rec.completed ? 'Replay Case' : 'Investigate Case') +
+          '<button class="btn btn-primary" type="button" style="width:100%;margin-top:8px;"' + (unlocked ? '' : ' disabled') + '>' +
+            (!unlocked ? 'Locked' : (rec.completed ? 'Replay Case' : 'Investigate Case')) +
           '</button>' +
         '</div>';
 
-      card.querySelector('button').addEventListener('click', function () {
-        onSelectLevel(lvl.number - 1);
-      });
+      if (unlocked) {
+        card.querySelector('button').addEventListener('click', function () {
+          onSelectLevel(lvl.number - 1);
+        });
+      }
       container.appendChild(card);
     });
   };
@@ -316,7 +331,10 @@
   };
 
   UIManager.prototype.showLevelComplete = function (world, player, stars, totalScore, isLastLevel) {
-    document.getElementById('completeTitle').textContent = world.level.code + ': ' + world.level.title + ' — Solved!';
+    var nextLvl = !isLastLevel ? DD.LEVELS[world.level.number] : null;
+    document.getElementById('completeTitle').textContent =
+      world.level.code + ': ' + world.level.title + ' — Solved!' +
+      (nextLvl ? (' (' + nextLvl.code + ' Unlocked!)') : '');
     var starsEl = document.getElementById('completeStars');
     var html = '';
     for (var i = 0; i < 3; i++) {

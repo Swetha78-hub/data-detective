@@ -504,6 +504,11 @@
     this._persistSaveData();
     this.ui.updateTitleProgress(this.saveData, this.startLevel.bind(this));
 
+    // Celebratory completion particles & score popup
+    this.particles.addRing(p.x, p.y, 160, '#fbbf24');
+    this.particles.burst(p.x, p.y, '#34d399', 24, 140);
+    this.particles.addPopup(p.x, p.y - 26, 'CASE CLOSED! +' + finalScore, '#fbbf24');
+
     var isLast = this.currentLevelIndex >= DD.LEVELS.length - 1;
     this.ui.showLevelComplete(w, p, stars, finalScore, isLast);
     this.setState(STATES.LEVEL_COMPLETE);
