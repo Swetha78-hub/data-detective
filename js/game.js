@@ -571,6 +571,16 @@
     w.elapsedTime += dt;
     w.glitchClock += dt;
 
+    if (w.level.timeLimit && w.elapsedTime >= w.level.timeLimit) {
+      var reasonEl = document.getElementById('gameOverReason');
+      if (reasonEl) {
+        reasonEl.textContent = 'Broadcast timer expired! Complete all 3 chart repairs before MIRAGE-9 airs.';
+      }
+      this.audio.playHit();
+      this.setState(STATES.GAME_OVER);
+      return;
+    }
+
     var solidFn = function (c, r) { return self._isSolidTile(c, r); };
     var opaqueFn = function (c, r) { return self._isOpaqueTile(c, r); };
 

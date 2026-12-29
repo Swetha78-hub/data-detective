@@ -368,6 +368,7 @@
       location: 'Apex Broadcast Spire',
       topic: 'Chart Forensics: Axes, Windows & Per-Capita',
       difficulty: 'Senior Detective',
+      timeLimit: 240,
       description: 'MIRAGE-9 is moments from airing panicked, deceptive charts citywide. Time your dashes past Glitch Fields, unlock both Firewall Locks, and repair every chart!',
       theme: {
         floorA: '#161326',

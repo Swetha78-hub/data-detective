@@ -214,7 +214,14 @@
     var foundClues = world.clues.filter(function (c) { return c.collected; }).length;
     this.hudTerminals.textContent = 'Terminals: ' + solvedTerms + '/' + world.terminals.length;
     this.hudClues.textContent = 'Clues: ' + foundClues + '/' + world.clues.length;
-    this.hudScore.textContent = 'Score: ' + world.score;
+    if (world.level.timeLimit) {
+      var rem = Math.max(0, Math.ceil(world.level.timeLimit - world.elapsedTime));
+      var mins = Math.floor(rem / 60);
+      var secs = rem % 60;
+      this.hudScore.textContent = 'Score: ' + world.score + ' • ' + mins + ':' + (secs < 10 ? '0' : '') + secs;
+    } else {
+      this.hudScore.textContent = 'Score: ' + world.score;
+    }
 
     // Dynamic Objective Toast with independent per-target tracking
     if (solvedTerms < world.terminals.length) {
