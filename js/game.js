@@ -420,6 +420,7 @@
         },
         onMistake: function () {
           self.world.mistakes += 1;
+          self.world.score = Math.max(0, self.world.score - 25);
         },
         onClose: function () {
           if (self.state === STATES.FORENSIC) {
