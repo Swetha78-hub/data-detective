@@ -76,23 +76,62 @@
     else if (state === STATES.VICTORY) this.screens.victory.classList.remove('hidden');
   };
 
-  UIManager.prototype.updateTitleProgress = function (saveData) {
+  UIManager.prototype.updateTitleProgress = function (saveData, onSelectLevel) {
     var el = document.getElementById('titleProgressSummary');
-    if (!el) return;
-    var totalStars = 0;
-    var solvedCount = 0;
-    DD.LEVELS.forEach(function (lvl) {
-      var rec = saveData.cases && saveData.cases[lvl.id];
-      if (rec && rec.completed) {
-        solvedCount += 1;
-        totalStars += rec.stars || 0;
+    if (el) {
+      var totalStars = 0;
+      var solvedCount = 0;
+      DD.LEVELS.forEach(function (lvl) {
+        var rec = saveData.cases && saveData.cases[lvl.id];
+        if (rec && rec.completed) {
+          solvedCount += 1;
+          totalStars += rec.stars || 0;
+        }
+      });
+      if (solvedCount === 0) {
+        el.textContent = '3 Playable Levels • Pure HTML5 Canvas & Educational Data Mysteries';
+      } else {
+        el.textContent = 'Bureau Record: ' + solvedCount + '/3 Cases Closed • ' + totalStars + '/9 Stars Earned';
       }
-    });
-    if (solvedCount === 0) {
-      el.textContent = '3 Interactive Cases Ready • Pure HTML5 Canvas Gameplay';
-    } else {
-      el.textContent = 'Bureau Record: ' + solvedCount + '/3 Cases Closed • ' + totalStars + '/9 Stars Earned';
     }
+
+    if (onSelectLevel) {
+      this.renderTitleLevels(saveData, onSelectLevel);
+    }
+  };
+
+  UIManager.prototype.renderTitleLevels = function (saveData, onSelectLevel) {
+    var list = document.getElementById('titleLevelList');
+    if (!list) return;
+    list.innerHTML = '';
+
+    DD.LEVELS.forEach(function (lvl) {
+      var rec = (saveData.cases && saveData.cases[lvl.id]) || {};
+      var stars = rec.stars || 0;
+      var starHtml = '';
+      for (var s = 0; s < 3; s++) {
+        starHtml += s < stars ? '&#9733;' : '&#9734;';
+      }
+
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'title-level-btn';
+      btn.innerHTML =
+        '<div class="tl-top">' +
+          '<span>' + esc(lvl.code) + ' &bull; ' + esc(lvl.difficulty) + '</span>' +
+          '<span class="tl-stars">' + starHtml + '</span>' +
+        '</div>' +
+        '<div class="tl-title">' + esc(lvl.title) + ' <span class="tl-loc">— ' + esc(lvl.location) + '</span></div>' +
+        '<div class="tl-meta">' +
+          '<span>' + esc(lvl.topic) + '</span>' +
+          '<span>' + lvl.terminals.length + ' Terminals &bull; ' + lvl.clues.length + ' Clues</span>' +
+        '</div>';
+
+      btn.addEventListener('click', function () {
+        onSelectLevel(lvl.number - 1);
+      });
+      list.appendChild(btn);
+    });
   };
 
   UIManager.prototype.renderCaseBoard = function (saveData, onSelectLevel) {
@@ -116,6 +155,12 @@
           '<h3>' + esc(lvl.title) + '</h3>' +
           '<span class="case-topic">' + esc(lvl.topic) + '</span>' +
           '<p class="case-summary">' + esc(lvl.description) + '</p>' +
+          '<div class="case-meta-tags">' +
+            '<span class="meta-tag">' + esc(lvl.location) + '</span>' +
+            '<span class="meta-tag">' + lvl.terminals.length + ' Terminals</span>' +
+            '<span class="meta-tag">' + lvl.clues.length + ' Clues</span>' +
+            '<span class="meta-tag">' + lvl.enemies.length + ' Patrols</span>' +
+          '</div>' +
         '</div>' +
         '<div>' +
           '<div class="case-best">' +

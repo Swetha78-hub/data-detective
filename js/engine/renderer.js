@@ -581,63 +581,125 @@
       return;
     }
 
-    ctx.save();
-    ctx.translate(player.x, player.y);
+    var scanProgress = player.scanAnimTimer > 0 ? (1 - player.scanAnimTimer / 0.55) : 0;
+    DD.DetectiveSprite.draw(ctx, {
+      x: player.x,
+      y: player.y,
+      angle: player.angle,
+      scale: 1,
+      walkPhase: player.walkPhase,
+      idleTime: player.idleTime,
+      isMoving: player.isMoving,
+      isDashing: player.isDashing,
+      scanProgress: scanProgress,
+      accent: theme.accent,
+      showCone: true,
+      dashTrail: player.dashTrail
+    });
+  };
 
-    // Directional detective flashlight / inspection cone
-    var grad = ctx.createRadialGradient(0, 0, 8, 0, 0, 140);
-    grad.addColorStop(0, 'rgba(224, 242, 254, 0.22)');
-    grad.addColorStop(1, 'rgba(56, 189, 248, 0)');
-    ctx.fillStyle = grad;
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.arc(0, 0, 140, player.angle - 0.42, player.angle + 0.42);
-    ctx.closePath();
-    ctx.fill();
+  /**
+   * Renders an animated live showcase of Inspector Nova on the Title Screen canvas.
+   */
+  CanvasRenderer.prototype.renderDetectiveShowcase = function (previewCanvas, timeSec) {
+    if (!previewCanvas) return;
+    var ctx = previewCanvas.getContext('2d');
+    if (!ctx) return;
 
-    // Ground shadow
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
-    ctx.beginPath();
-    ctx.ellipse(0, 10, 12, 6, 0, 0, Math.PI * 2);
-    ctx.fill();
+    var w = 240;
+    var h = 112;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var targetW = Math.round(w * dpr);
+    var targetH = Math.round(h * dpr);
+    if (previewCanvas.width !== targetW || previewCanvas.height !== targetH) {
+      previewCanvas.width = targetW;
+      previewCanvas.height = targetH;
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    ctx.rotate(player.angle);
+    // Sleek blueprint backdrop
+    ctx.fillStyle = '#070e1c';
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.12)';
+    ctx.lineWidth = 1;
+    for (var gx = 16; gx < w; gx += 16) {
+      ctx.beginPath();
+      ctx.moveTo(gx, 0);
+      ctx.lineTo(gx, h);
+      ctx.stroke();
+    }
+    for (var gy = 16; gy < h; gy += 16) {
+      ctx.beginPath();
+      ctx.moveTo(0, gy);
+      ctx.lineTo(w, gy);
+      ctx.stroke();
+    }
 
-    // Walk sway & boots
-    var stride = player.isMoving ? Math.sin(player.walkPhase) * 4 : 0;
-    ctx.fillStyle = '#0f172a';
-    ctx.beginPath();
-    ctx.arc(stride, -7, 4, 0, Math.PI * 2);
-    ctx.arc(-stride, 7, 4, 0, Math.PI * 2);
-    ctx.fill();
+    // Cycle showcase animation phases every 2.2s: Walk -> Scan -> Dash -> Idle
+    var cycle = timeSec % 8.8;
+    var stateLabel = 'SCANNING CLUES';
+    var isMoving = false;
+    var isDashing = false;
+    var scanProg = 0;
+    var angle = Math.sin(timeSec * 0.9) * 0.25;
+    var cx = 66;
 
-    // Detective trench coat shoulders
-    ctx.fillStyle = '#1e293b';
-    ctx.strokeStyle = theme.accent;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.ellipse(0, 0, 11, 13, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
+    if (cycle < 2.2) {
+      stateLabel = 'PATROLLING';
+      isMoving = true;
+      cx = 58 + Math.sin(cycle * 1.4) * 14;
+    } else if (cycle < 4.4) {
+      stateLabel = 'RADAR SCAN';
+      scanProg = (cycle - 2.2) / 2.2;
+      angle = Math.sin(scanProg * Math.PI * 2) * 0.38;
+      // Draw pulsing radar ring inside showcase
+      ctx.save();
+      ctx.strokeStyle = 'rgba(56, 189, 248, ' + (1 - scanProg) * 0.75 + ')';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cx, 56, 16 + scanProg * 48, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    } else if (cycle < 6.6) {
+      stateLabel = 'EVASIVE DASH';
+      isMoving = true;
+      isDashing = true;
+      cx = 54 + ((cycle - 4.4) / 2.2) * 24;
+    } else {
+      stateLabel = 'INSPECTING';
+      angle = Math.sin(timeSec * 1.6) * 0.2;
+    }
 
-    // Scanner visor / badge pointing forward
+    DD.DetectiveSprite.draw(ctx, {
+      x: cx,
+      y: 56,
+      angle: angle,
+      scale: 1.55,
+      walkPhase: timeSec * (isDashing ? 16 : 9),
+      idleTime: timeSec,
+      isMoving: isMoving,
+      isDashing: isDashing,
+      scanProgress: scanProg,
+      accent: '#38bdf8',
+      showCone: true,
+      dashTrail: isDashing ? [{ x: cx - 12, y: 56, angle: angle, life: 0.14, maxLife: 0.22 }] : []
+    });
+
+    // Character callout tags
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#fbbf24';
+    ctx.font = 'bold 10px Consolas, monospace';
+    ctx.fillText('INSPECTOR NOVA', 124, 30);
+
     ctx.fillStyle = '#38bdf8';
-    ctx.beginPath();
-    ctx.arc(9, 0, 3.5, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.font = 'bold 10px Consolas, monospace';
+    ctx.fillText('STATE: ' + stateLabel, 124, 48);
 
-    // Detective Fedora hat
-    ctx.fillStyle = '#334155';
-    ctx.beginPath();
-    ctx.arc(-1, 0, 8.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = '#fbbf24';
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.arc(-1, 0, 5.5, 0, Math.PI * 2);
-    ctx.stroke();
-
-    ctx.restore();
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '10px Segoe UI, sans-serif';
+    ctx.fillText('• Fedora & Trench Coat', 124, 68);
+    ctx.fillText('• Cyber Magnifier Lens', 124, 83);
+    ctx.fillText('• Bureau Radar Pulse', 124, 98);
   };
 
   CanvasRenderer.prototype._drawCompassArrow = function (ctx, player, target) {

@@ -8,6 +8,7 @@
 
   function Game() {
     this.canvas = document.getElementById('gameCanvas');
+    this.detectivePreviewCanvas = document.getElementById('detectivePreviewCanvas');
     this.audio = new DD.AudioManager();
     this.input = new DD.InputManager();
     this.particles = new DD.ParticleSystem();
@@ -27,7 +28,7 @@
     this.lastFrameTime = 0;
     this._bindUIEvents();
     this.ui.syncSoundButton(this.audio.muted);
-    this.ui.updateTitleProgress(this.saveData);
+    this.ui.updateTitleProgress(this.saveData, this.startLevel.bind(this));
     this.ui.showScreenForState(STATES.TITLE);
   }
 
@@ -67,11 +68,15 @@
     document.getElementById('btnResetProgress').addEventListener('click', function () {
       self.saveData = { cases: {} };
       self._persistSaveData();
-      self.ui.updateTitleProgress(self.saveData);
+      self.ui.updateTitleProgress(self.saveData, self.startLevel.bind(self));
       self.ui.renderCaseBoard(self.saveData, function (idx) { self.startLevel(idx); });
     });
 
-    // Help
+    // Help / Instructions
+    document.getElementById('btnHelpStart').addEventListener('click', function () {
+      document.getElementById('howToPlayScreen').classList.add('hidden');
+      self.startLevel(0);
+    });
     document.getElementById('btnCloseHelp').addEventListener('click', function () {
       document.getElementById('howToPlayScreen').classList.add('hidden');
       self.setState(self.prevHelpReturnState);
@@ -497,7 +502,7 @@
       bestScore: Math.max(prev.bestScore || 0, finalScore)
     };
     this._persistSaveData();
-    this.ui.updateTitleProgress(this.saveData);
+    this.ui.updateTitleProgress(this.saveData, this.startLevel.bind(this));
 
     var isLast = this.currentLevelIndex >= DD.LEVELS.length - 1;
     this.ui.showLevelComplete(w, p, stars, finalScore, isLast);
@@ -628,6 +633,9 @@
 
     if (this.state === STATES.TITLE || this.state === STATES.LEVEL_SELECT) {
       this.renderer.renderTitleBackdrop(dt);
+      if (this.state === STATES.TITLE && this.detectivePreviewCanvas) {
+        this.renderer.renderDetectiveShowcase(this.detectivePreviewCanvas, this.renderer.time);
+      }
     } else if (this.world && this.player) {
       if (this.state === STATES.PLAYING) {
         this._updateWorld(dt);

@@ -113,7 +113,23 @@ body {
 
   .hero-card,
   .panel-card {
-    padding: 16px 18px;
+    padding: 14px 16px;
+  }
+
+  .hero-deck {
+    gap: 12px;
+  }
+
+  .hero-main .game-title {
+    font-size: 1.85rem;
+  }
+
+  .detective-showcase {
+    max-width: 225px;
+  }
+
+  .title-level-btn {
+    padding: 7px 9px;
   }
 }
 

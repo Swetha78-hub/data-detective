@@ -108,24 +108,46 @@
 
         <!-- TITLE SCREEN OVERLAY -->
         <section id="titleScreen" class="overlay-screen" aria-label="Title Screen">
-          <div class="hero-card">
-            <div class="badge-pill">CIVIC ANALYTICS BUREAU &bull; 2D EDUCATIONAL MYSTERY</div>
-            <h2 class="game-title">DATA DETECTIVE</h2>
-            <p class="game-subtitle">
-              Infiltrate corrupted data vaults, dodge glitch patrols, uncover clues, and expose dirty data, biased stats, and misleading charts across three interactive cases.
-            </p>
-            <div id="titleProgressSummary" class="title-progress"></div>
-            <div class="hero-actions">
-              <button id="btnPlayCase1" class="btn btn-primary btn-lg" type="button">Start Investigation</button>
-              <button id="btnOpenCaseBoard" class="btn btn-secondary btn-lg" type="button">Case Board (3 Levels)</button>
-              <button id="btnHowToPlay" class="btn btn-ghost btn-lg" type="button">How to Play</button>
+          <div class="hero-card hero-deck">
+            <div class="hero-main">
+              <div class="badge-pill">CIVIC ANALYTICS BUREAU &bull; 2D EDUCATIONAL MYSTERY</div>
+              <h2 class="game-title">DATA DETECTIVE</h2>
+              <p class="game-subtitle">
+                Infiltrate corrupted data vaults as <strong>Inspector Nova</strong>, evade glitch patrols, and solve real-world data literacy mysteries across three playable Canvas levels.
+              </p>
+
+              <div class="detective-showcase">
+                <canvas id="detectivePreviewCanvas" width="240" height="112" aria-label="Animated Inspector Nova detective preview"></canvas>
+              </div>
+
+              <div id="titleProgressSummary" class="title-progress"></div>
+
+              <div class="hero-actions">
+                <button id="btnPlayCase1" class="btn btn-primary btn-lg" type="button">&#9654; Start Investigation</button>
+                <button id="btnHowToPlay" class="btn btn-secondary btn-lg" type="button">Instructions</button>
+                <button id="btnOpenCaseBoard" class="btn btn-ghost btn-lg" type="button">Case Board</button>
+              </div>
+
+              <div class="title-controls-hint">
+                <span><kbd>WASD</kbd> / <kbd>Arrows</kbd> Move</span>
+                <span><kbd>E</kbd> Inspect</span>
+                <span><kbd>Space</kbd> Radar Scan</span>
+                <span><kbd>Shift</kbd> Dash</span>
+                <span><kbd>Tab</kbd> Notebook</span>
+              </div>
             </div>
-            <div class="title-controls-hint">
-              <span><kbd>WASD</kbd> / <kbd>Arrows</kbd> Move</span>
-              <span><kbd>E</kbd> Inspect / Talk</span>
-              <span><kbd>Space</kbd> Scanner Pulse</span>
-              <span><kbd>Shift</kbd> Dash</span>
-              <span><kbd>Tab</kbd> Notebook</span>
+
+            <div class="hero-levels">
+              <div class="hero-levels-header">
+                <span class="badge-pill badge-gold">LEVEL INFORMATION</span>
+                <span class="levels-sub">Select any case to deploy</span>
+              </div>
+              <div id="titleLevelList" class="title-level-list"></div>
+              <div class="quick-steps">
+                <span><strong>1.</strong> Explore &amp; dodge patrols</span>
+                <span><strong>2.</strong> Scan (<kbd>Space</kbd>) &amp; grab clues</span>
+                <span><strong>3.</strong> Fix 3 charts &amp; close case</span>
+              </div>
             </div>
           </div>
         </section>
@@ -148,33 +170,41 @@
           </div>
         </section>
 
-        <!-- HOW TO PLAY OVERLAY -->
-        <section id="howToPlayScreen" class="overlay-screen hidden" aria-label="How to Play Guide">
+        <!-- HOW TO PLAY / INSTRUCTIONS OVERLAY -->
+        <section id="howToPlayScreen" class="overlay-screen hidden" aria-label="How to Play Instructions">
           <div class="panel-card panel-wide">
             <div class="panel-header">
               <div>
-                <span class="badge-pill">FIELD MANUAL</span>
-                <h2>How to Be a Data Detective</h2>
+                <span class="badge-pill">FIELD MANUAL &amp; INSTRUCTIONS</span>
+                <h2>How to Play Data Detective</h2>
               </div>
-              <button id="btnCloseHelp" class="btn btn-primary" type="button">Got It</button>
+              <div class="panel-header-actions">
+                <button id="btnHelpStart" class="btn btn-primary" type="button">&#9654; Start Case 01</button>
+                <button id="btnCloseHelp" class="btn btn-ghost" type="button">Back</button>
+              </div>
             </div>
             <div class="manual-grid">
               <div class="manual-box">
-                <h3>1. Explore &amp; Evade</h3>
-                <p>Use <kbd>WASD</kbd> or <kbd>Arrow Keys</kbd> to move Inspector Nova through each facility. Use <kbd>Shift</kbd> to dash past pulsing glitch tiles and patrol vision cones.</p>
+                <h3>1. Navigate &amp; Evade Hazards</h3>
+                <p>Move Inspector Nova with <kbd>WASD</kbd> or <kbd>Arrow Keys</kbd>. Hold <kbd>Shift</kbd> to dash past pulsing Glitch Tiles and Patrol Drone vision cones without losing Integrity.</p>
               </div>
               <div class="manual-box">
-                <h3>2. Scan &amp; Stun</h3>
-                <p>Press <kbd>Space</kbd> to emit a <strong>Scanner Pulse</strong>. It guides you toward the next unsolved terminal and temporarily stuns nearby Glitch Mites &amp; Patrol Drones!</p>
+                <h3>2. Scanner Pulse &amp; Compass</h3>
+                <p>Press <kbd>Space</kbd> to emit a <strong>Scanner Pulse</strong>. It stuns nearby Glitch Mites &amp; Drones for 2.6s and points a golden compass chevron toward your next objective.</p>
               </div>
               <div class="manual-box">
                 <h3>3. Gather Clues &amp; Switches</h3>
-                <p>Press <kbd>E</kbd> near glowing Evidence Shards, Witness NPCs, Security Switches, and Forensic Terminals. Check your <kbd>Tab</kbd> Notebook anytime to review clues.</p>
+                <p>Collect glowing Clue folders, Data Shards, and Integrity Medkits. Flip Floor Switches (<kbd>S</kbd>) to unlock laser gates, and press <kbd>Tab</kbd> anytime to review your Notebook.</p>
               </div>
               <div class="manual-box">
-                <h3>4. Crack the Data Forensics</h3>
-                <p>Each case teaches a real data skill: <strong>Level 1</strong> (Data Cleaning), <strong>Level 2</strong> (Mean vs. Median &amp; Sampling Bias), and <strong>Level 3</strong> (Misleading Charts). Solve all 3 terminals, then unlock the Central Console!</p>
+                <h3>4. Solve Terminals &amp; Verdict</h3>
+                <p>Press <kbd>E</kbd> at each yellow <strong>DATA Terminal</strong> to clean records, compare statistics, or repair distorted charts. Once 3/3 are verified, unlock the gold <strong>CASE Console</strong>!</p>
               </div>
+            </div>
+            <div class="manual-pillars">
+              <span class="pillar-chip"><strong>Level 1:</strong> Data Cleaning (Nulls, Duplicates, Outliers)</span>
+              <span class="pillar-chip"><strong>Level 2:</strong> Statistics (Mean vs Median, Bias, Causation)</span>
+              <span class="pillar-chip"><strong>Level 3:</strong> Chart Forensics (Axes, Timeframes, Per-Capita)</span>
             </div>
           </div>
         </section>
