@@ -12,9 +12,9 @@
       code: 'CASE 01',
       title: 'The Missing Votes',
       location: 'Civic Election Archive',
-      topic: 'Data Cleaning: Nulls, Duplicates & Outliers',
+      topic: 'Data Cleaning: Nulls & Outliers (2-Step Intro)',
       difficulty: 'Rookie',
-      description: 'District 4 ballot totals spiked overnight. Clean corrupted rows, remove duplicate batch uploads, and quarantine an extreme outlier.',
+      description: 'A simple two-step onboarding case: clean corrupted ballot rows in Step 1, then spot an extreme outlier on a Canvas chart in Step 2.',
       theme: {
         floorA: '#182436',
         floorB: '#1c2a3f',
@@ -24,23 +24,23 @@
         accent: '#38bdf8',
         ambient: 'rgba(10, 18, 34, 0.25)'
       },
-      // 24 cols x 16 rows
+      // 24 cols x 16 rows (Simple 2-Step Onboarding Layout)
       map: [
         '########################',
-        '#......#........#......#',
-        '#.DD...#..DD....#..DD..#',
-        '#......#........#......#',
-        '#......G........#......#',
-        '#..DD..#..DD.D..G..DD..#',
-        '#......#........#......#',
-        '###.#######.#######.####',
+        '#..........#...........#',
+        '#.DD.......#....DD.....#',
+        '#..........#...........#',
+        '#..........G...........#',
+        '#..DD......#....DD.....#',
+        '#..........#...........#',
+        '###.###########.########',
         '#......................#',
         '#..DD......C......DD...#',
-        '#....S.................#',
-        '###.#######G#######.####',
-        '#......#........#......#',
-        '#......#..DD....#..DD..#',
-        '#......#........#......#',
+        '#......................#',
+        '###.###########.########',
+        '#......................#',
+        '#......DD......DD......#',
+        '#......................#',
         '########################'
       ],
       playerSpawn: { col: 2, row: 13 },
@@ -55,24 +55,19 @@
           col: 4,
           row: 12,
           lines: [
-            'Thank goodness you arrived, Inspector Nova! District 4 vote tallies suddenly exploded.',
-            'Head north into the West Ledger Room first to audit Terminal 01 — that will unlock the East Registry Gate.',
-            'Use [Space] for your Scanner Pulse if Glitch Mites block your path, and watch for Floor Switch S near the lobby!'
+            'Welcome, Inspector Nova! This is a quick two-step investigation.',
+            'Step 1: Walk north into the West Archive to solve Terminal 01 and unlock the Registry Gate.',
+            'Step 2: Cross into the East Data Room for Terminal 02, then return to the gold Central Console!'
           ]
         }
       ],
-      switches: [
-        { id: 'sw_vault', col: 5, row: 10, label: 'Vault Switch', unlocksGates: ['gate_vault'] }
-      ],
+      switches: [],
       gates: [
-        { id: 'gate_registry', col: 7, row: 4, label: 'Registry Gate', unlockedByTerminal: 'L1_T1' },
-        { id: 'gate_audit', col: 16, row: 5, label: 'Audit Gate', unlockedByTerminal: 'L1_T2' },
-        { id: 'gate_vault', col: 11, row: 11, label: 'Ballot Vault', unlockedBySwitch: 'sw_vault' }
+        { id: 'gate_registry', col: 11, row: 4, label: 'Registry Gate', unlockedByTerminal: 'L1_T1' }
       ],
       terminals: [
-        { id: 'L1_T1', col: 4, row: 3, label: 'T1: Ledger Audit', puzzleId: 'L1_T1' },
-        { id: 'L1_T2', col: 13, row: 3, label: 'T2: Duplicate Purge', puzzleId: 'L1_T2' },
-        { id: 'L1_T3', col: 20, row: 3, label: 'T3: Outlier Plot', puzzleId: 'L1_T3' }
+        { id: 'L1_T1', col: 5, row: 3, label: 'T1: Ledger Audit', puzzleId: 'L1_T1' },
+        { id: 'L1_T3', col: 18, row: 3, label: 'T2: Outlier Chart', puzzleId: 'L1_T3' }
       ],
       clues: [
         {
@@ -116,31 +111,17 @@
       ],
       enemies: [
         {
-          id: 'mite_1',
-          type: 'mite',
-          name: 'Static Glitch Mite',
-          speed: 78,
-          visionRange: 115,
-          visionFov: 0.7,
-          waypoints: [
-            { col: 8, row: 6 },
-            { col: 14, row: 6 },
-            { col: 14, row: 1 },
-            { col: 8, row: 1 }
-          ]
-        },
-        {
           id: 'mite_2',
           type: 'mite',
           name: 'Archive Glitch Mite',
-          speed: 84,
-          visionRange: 120,
-          visionFov: 0.75,
+          speed: 68,
+          visionRange: 95,
+          visionFov: 0.6,
           waypoints: [
-            { col: 17, row: 6 },
-            { col: 22, row: 6 },
-            { col: 22, row: 1 },
-            { col: 17, row: 1 }
+            { col: 15, row: 6 },
+            { col: 21, row: 6 },
+            { col: 21, row: 1 },
+            { col: 15, row: 1 }
           ]
         }
       ],
