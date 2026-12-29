@@ -53,7 +53,7 @@
       type: 'canvas-outlier',
       tag: 'DATA CLEANING • OUTLIER DETECTION',
       title: 'Terminal 03: Turnaround Time Outlier',
-      brief: 'Someone claims ballot verification took 91.7 minutes per precinct on average! Click the extreme outlier point directly on the Canvas plot to quarantine it.',
+      brief: 'Someone claims ballot verification took 91.7 minutes per precinct on average! Compare the lowest (12m) and highest (480m) values on the Canvas plot and click the extreme outlier to quarantine it.',
       hint: 'Click the point near 480 minutes on the chart, then answer the check below.',
       chartTitle: 'Precinct Verification Time (Minutes)',
       points: [
@@ -82,7 +82,7 @@
       type: 'canvas-mean-median',
       tag: 'STATISTICS • MEAN VS. MEDIAN',
       title: 'Terminal 01: The Wage Illusion',
-      brief: 'Director Sterling boasts that the "average" HarborCorp salary is $170.2k! Toggle the Executive Outlier on the Canvas chart and identify which metric fairly shows typical worker pay.',
+      brief: 'Director Sterling boasts that the "average" HarborCorp salary is $170.2k! Compare the lowest dockworker pay ($30k) against the highest executive bonus ($850k) on the Canvas bar chart, then identify which metric fairly shows typical worker pay.',
       hint: 'Watch what happens to Mean vs. Median when the $850k executive bonus is excluded.',
       chartTitle: 'HarborCorp Annual Salaries ($ Thousands)',
       salaries: [
